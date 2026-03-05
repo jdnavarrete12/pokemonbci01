@@ -7,6 +7,8 @@ public class PokemonSpawner : MonoBehaviour
     public GameObject pokemonPrefab;
     public Tilemap floorTilemap;
 
+    public GameUI ui;
+
     public int maxPokemon = 3;
 
     private readonly HashSet<Vector3Int> activeCells = new HashSet<Vector3Int>();
@@ -33,8 +35,8 @@ public class PokemonSpawner : MonoBehaviour
         {
             var cell = new Vector3Int(Random.Range(b.xMin, b.xMax), Random.Range(b.yMin, b.yMax), 0);
 
-            if (!floorTilemap.HasTile(cell)) continue; // only on painted floor
-            if (activeCells.Contains(cell)) continue;  // no stacking
+            if (!floorTilemap.HasTile(cell)) continue;
+            if (activeCells.Contains(cell)) continue;
 
             Vector3 worldPos = floorTilemap.GetCellCenterWorld(cell);
             GameObject p = Instantiate(pokemonPrefab, worldPos, Quaternion.identity);
@@ -55,9 +57,24 @@ public class PokemonSpawner : MonoBehaviour
 
         if (cellToObj.TryGetValue(cell, out GameObject obj))
         {
-            if (obj != null) Destroy(obj);
+            if (obj != null)
+            {
+                PickupFX fx = obj.GetComponent<PickupFX>();
+
+                if (fx != null)
+                {
+                    fx.PlayAndDestroy();
+                }
+                else
+                {
+                    Destroy(obj);
+                }
+            }
+
             cellToObj.Remove(cell);
         }
+
+        if (ui != null) ui.AddPokemon(1);
 
         return true;
     }
