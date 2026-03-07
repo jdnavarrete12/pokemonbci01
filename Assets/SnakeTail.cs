@@ -10,26 +10,22 @@ public class SnakeTail : MonoBehaviour
     private readonly List<Vector3Int> segmentCells = new List<Vector3Int>();
     private readonly List<Transform> segmentObjects = new List<Transform>();
 
-    public bool OnPlayerMoved(Vector3Int previousPlayerCell, Vector3Int newPlayerCell)
+    public bool ContainsCell(Vector3Int cell)
     {
-        if (segmentCells.Count > 0)
-        {
-            for (int i = segmentCells.Count - 1; i > 0; i--)
-            {
-                segmentCells[i] = segmentCells[i - 1];
-            }
+        return segmentCells.Contains(cell);
+    }
 
-            segmentCells[0] = previousPlayerCell;
-            RefreshVisuals();
+    public void Advance(Vector3Int previousPlayerCell)
+    {
+        if (segmentCells.Count == 0) return;
+
+        for (int i = segmentCells.Count - 1; i > 0; i--)
+        {
+            segmentCells[i] = segmentCells[i - 1];
         }
 
-        for (int i = 0; i < segmentCells.Count; i++)
-        {
-            if (segmentCells[i] == newPlayerCell)
-                return true;
-        }
-
-        return false;
+        segmentCells[0] = previousPlayerCell;
+        RefreshVisuals();
     }
 
     public void AddSegment(Vector3Int playerCell, Sprite spriteToUse)
@@ -49,6 +45,24 @@ public class SnakeTail : MonoBehaviour
             sr.sprite = spriteToUse;
 
         segmentObjects.Add(seg.transform);
+        RefreshVisuals();
+    }
+
+    public void RemoveSegments(int count)
+    {
+        int removeCount = Mathf.Min(count, segmentCells.Count);
+
+        for (int i = 0; i < removeCount; i++)
+        {
+            int lastIndex = segmentCells.Count - 1;
+
+            segmentCells.RemoveAt(lastIndex);
+
+            if (segmentObjects[lastIndex] != null)
+                Destroy(segmentObjects[lastIndex].gameObject);
+
+            segmentObjects.RemoveAt(lastIndex);
+        }
 
         RefreshVisuals();
     }

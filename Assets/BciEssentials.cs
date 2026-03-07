@@ -9,7 +9,7 @@ public class Bci : CoroutineBehaviour
 {
     public MarkerWriter markerwriter;
     public ResponseProvider responseProvider;
-    
+
     public PlayerMovement player;
 
     public float[] frequencies;
@@ -21,6 +21,12 @@ public class Bci : CoroutineBehaviour
 
     void Start()
     {
+        if (markerwriter == null)
+            markerwriter = GetComponent<MarkerWriter>();
+
+        if (responseProvider == null)
+            responseProvider = GetComponent<ResponseProvider>();
+
         Begin();
         responseProvider.SubscribePredictions(OnPrediction);
     }
@@ -52,22 +58,22 @@ public class Bci : CoroutineBehaviour
         {
             case 0:
                 Debug.Log("Selected: UP");
-                player.currentDirection = Vector3Int.up;
+                if (player != null) player.TrySetDirection(Vector3Int.up);
                 break;
 
             case 1:
                 Debug.Log("Selected: DOWN");
-                player.currentDirection = Vector3Int.down;
+                if (player != null) player.TrySetDirection(Vector3Int.down);
                 break;
 
             case 2:
                 Debug.Log("Selected: LEFT");
-                player.currentDirection = Vector3Int.left;
+                if (player != null) player.TrySetDirection(Vector3Int.left);
                 break;
 
             case 3:
                 Debug.Log("Selected: RIGHT");
-                player.currentDirection = Vector3Int.right;
+                if (player != null) player.TrySetDirection(Vector3Int.right);
                 break;
         }
     }

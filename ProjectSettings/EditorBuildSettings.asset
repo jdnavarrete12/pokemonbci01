@@ -4,6 +4,12 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/MazeScene.unity
+    guid: be12318eb01d60642b63e7561183d2eb
+  - enabled: 1
+    path: Assets/TitleScene.unity
+    guid: c51c1c772e4f1ad4ca27ac21cbdade03
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

@@ -18,7 +18,8 @@ public class PickupFX : MonoBehaviour
         Vector3 startScale = transform.localScale;
         Vector3 endScale = startScale * popScale;
 
-        AudioSource.PlayClipAtPoint(sfx, Camera.main != null ? Camera.main.transform.position : Vector3.zero, 0.7f);
+        if (sfx != null && Camera.main != null)
+            AudioSource.PlayClipAtPoint(sfx, Camera.main.transform.position, 0.7f);
 
         float t = 0f;
         while (t < duration)
