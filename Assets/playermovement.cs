@@ -4,48 +4,92 @@ using UnityEngine.Tilemaps;
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Tilemaps")]
-    public Tilemap floorTilemap;     // walkable cells (must be painted)
-    public Tilemap wallsTilemap;     // blocked cells (must be painted)
-    public PokemonSpawner spawner;   // spawns + collects
+    public Tilemap floorTilemap;
+    public Tilemap wallsTilemap;
+
+    [Header("Systems")]
+    public PokemonSpawner spawner;
+    public SnakeTail tail;
+    public GameUI ui;
+
+    [Header("Movement")]
+    public float moveInterval = 0.25f;
 
     private Vector3Int currentCell;
+    public Vector3Int currentDirection = Vector3Int.zero;
+    private float moveTimer = 0f;
 
     void Start()
     {
-        // Start on the nearest floor cell center
         currentCell = floorTilemap.WorldToCell(transform.position);
         transform.position = floorTilemap.GetCellCenterWorld(currentCell);
-
-        // Try collect immediately in case spawn is on start cell
-        if (spawner != null) spawner.TryCollectAtCell(currentCell);
     }
 
     void Update()
     {
-        Vector3Int dir = Vector3Int.zero;
+        if (ui != null && ui.IsLocked) return;
 
-        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) dir = Vector3Int.up;
-        else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) dir = Vector3Int.down;
-        else if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) dir = Vector3Int.left;
-        else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) dir = Vector3Int.right;
+        HandleInput();
 
-        if (dir == Vector3Int.zero) return;
+        if (currentDirection == Vector3Int.zero) return;
 
-        Vector3Int targetCell = currentCell + dir;
+        moveTimer += Time.deltaTime;
 
-        // Must be walkable
+        if (moveTimer >= moveInterval)
+        {
+            moveTimer = 0f;
+            MoveOneStep();
+        }
+    }
+
+    void HandleInput()
+    {
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
+            currentDirection = Vector3Int.up;
+        else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
+            currentDirection = Vector3Int.down;
+        else if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
+            currentDirection = Vector3Int.left;
+        else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
+            currentDirection = Vector3Int.right;
+    }
+
+    void MoveOneStep()
+    {
+        Vector3Int targetCell = currentCell + currentDirection;
+
         if (floorTilemap != null && !floorTilemap.HasTile(targetCell))
             return;
 
-        // Must not be a wall
         if (wallsTilemap != null && wallsTilemap.HasTile(targetCell))
             return;
 
-        // Move to cell center
+        Vector3Int previousCell = currentCell;
         currentCell = targetCell;
         transform.position = floorTilemap.GetCellCenterWorld(currentCell);
 
-        // Collect if pokemon exists on this cell
-        if (spawner != null) spawner.TryCollectAtCell(currentCell);
+        if (tail != null)
+        {
+            bool hitTail = tail.OnPlayerMoved(previousCell, currentCell);
+
+            if (hitTail)
+            {
+                if (ui != null)
+                    ui.ShowLose();
+
+                return;
+            }
+        }
+
+        if (spawner != null)
+        {
+            Sprite collectedSprite;
+            bool collected = spawner.TryCollectAtCell(currentCell, out collectedSprite);
+
+            if (collected && tail != null)
+            {
+                tail.AddSegment(currentCell, collectedSprite);
+            }
+        }
     }
 }

@@ -1,48 +1,57 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameUI : MonoBehaviour
 {
     public TextMeshProUGUI counterText;
-    public int goal = 5;
 
-    private int collected = 0;
-    private bool hasWon = false;
+    private int score = 0;
+    private int highScore = 0;
+    private bool gameOver = false;
+
+    public bool IsLocked => gameOver;
 
     void Start()
     {
+        highScore = PlayerPrefs.GetInt("HighScore", 0);
         UpdateText();
     }
 
     void Update()
     {
-        if (hasWon && Input.GetKeyDown(KeyCode.R))
+        if (gameOver && Input.GetKeyDown(KeyCode.R))
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(
-                UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex
-            );
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
     }
 
     public void AddPokemon(int amount = 1)
     {
-        if (hasWon) return;
+        if (gameOver) return;
 
-        collected += amount;
+        score += amount;
 
-        if (collected >= goal)
+        if (score > highScore)
         {
-            hasWon = true;
-            counterText.text = "YOU WIN!\nPress R to Restart";
+            highScore = score;
+            PlayerPrefs.SetInt("HighScore", highScore);
+            PlayerPrefs.Save();
         }
-        else
-        {
-            UpdateText();
-        }
+
+        UpdateText();
+    }
+
+    public void ShowLose()
+    {
+        if (gameOver) return;
+
+        gameOver = true;
+        counterText.text = $"GAME OVER\nScore: {score}\nHigh Score: {highScore}\nPress R to Restart";
     }
 
     void UpdateText()
     {
-        counterText.text = $"Pokemon: {collected} / {goal}";
+        counterText.text = $"Score: {score}\nHigh Score: {highScore}";
     }
 }
