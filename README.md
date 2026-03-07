@@ -22,6 +22,12 @@ D / → = Right
 - Adjustable volume slider
 - SSVEP-based BCI input via LSL
 
+## Team
+- Kimberly Michl, 
+- Nancy On, 
+- Manel Haddouche 
+- Joel Navarrete
+
 ## Built With
 - Unity
 - C#
